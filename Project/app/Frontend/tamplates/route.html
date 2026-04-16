@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Готовые маршруты</title>
+    <style>
+        /* Общие стили */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Навигационная панель */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            background: rgba(0, 123, 255, 0.9);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            box-sizing: border-box;
+            justify-content: space-between;
+        }
+
+        .navbar-nav {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item {
+            margin-right: 20px;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 10px 15px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .logout-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: #c82333;
+        }
+
+        /* Основной контейнер */
+        .main-container {
+            display: flex;
+            height: calc(100% - 50px);
+            margin-top: 50px;
+        }
+
+        /* Блок с картой */
+        #map {
+            flex: 1;
+            height: 100%;
+        }
+
+        /* Блок с колонками */
+        .columns-container {
+            width: 350px;
+            display: flex;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 900;
+            overflow-y: auto;
+        }
+
+        /* Стили для колонки */
+        .list {
+            width: 100%;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            padding: 15px;
+            background: #f8f9fa;
+            height: fit-content;
+        }
+
+        .header {
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #dee2e6;
+            color: #212529;
+        }
+
+        /* Элементы списка */
+        .route-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #ffffff;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+            font-size: 14px;
+            color: #6c757d;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .route-item:hover {
+            background: #e9ecef;
+        }
+
+        .start-route-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .start-route-btn:hover {
+            background-color: #218838;
+        }
+
+        .active-route-btn {
+            background-color: #ffc107;
+            color: black;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .end-route-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            position: absolute;
+            top: 30px;
+            right: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .end-route-btn:hover {
+            background-color: #c82333;
+        }
+
+        .active-route-notice {
+            padding: 10px;
+            margin-bottom: 15px;
+            background-color: #fff3cd;
+            border: 1px solid #ffeeba;
+            border-radius: 4px;
+            color: #856404;
+            font-size: 14px;
+        }
+
+        /* Стиль для скроллбара */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+    <script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU&amp;apikey=5d23b991-a313-4178-a8d4-0655ce3816f9" type="text/javascript"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script type="text/javascript">
+        window.referencePoints = [];
+    </script>
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar">
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <a href="/address/" class="nav-link">Адреса</a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link">Личный кабинет</a>
+            </li>
+        </ul>
+        <button class="logout-btn" onclick="window.location.href='/login/'">Выход</button>
+    </nav>
+
+    <!-- Основной контейнер -->
+    <div class="main-container">
+        <!-- Блок с колонками -->
+        <div class="columns-container">
+            <div class="list" id="routeList">
+                <div class="header">Готовые маршруты</div>
+                {% if employee.active_route_id %}
+                    <div class="active-route-notice">
+                        У вас уже есть активный маршрут. Завершите его перед началом нового.
+                    </div>
+                {% endif %}
+
+                {% for route in routes %}
+                    <div class="route-item {% if employee.active_route_id == route.id %}active-route{% endif %}" data-route-id="{{route.id}}">
+                        {% if not employee.active_route_id %}
+                            <button class="start-route-btn" data-route-id="{{route.id}}">Начать маршрут</button>
+                        {% elif employee.active_route_id == route.id %}
+                            <button class="active-route-btn" disabled>Маршрут активен</button>
+                            <button class="end-route-btn" data-route-id="{{route.id}}">Завершить маршрут</button>
+                        {% endif %}
+                        <strong>{{route.name}}</strong> <br>
+                        <span>Время: {{route.time}}</span> <br>
+                        Адреса:
+                        {% for address in route.route %}
+                            <div>{{address}}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Карта -->
+        <div id="map"></div>
+    </div>
+
+    <script>
+
+        let myMap;
+        let multiRoute;
+        let hasActiveRoute = {% if employee.active_route_id %}true{% else %}false{% endif %};
+
+        ymaps.ready(initMap);
+
+        function initMap() {
+            myMap = new ymaps.Map('map', {
+                center: [54.987959, 82.898562],
+                zoom: 9,
+                controls: []
+            });
+
+
+            {% if employee.active_route_id %}
+                const activeRouteId = "{{employee.active_route_id}}";
+                loadRouteForViewing(activeRouteId);
+            {% else %}
+
+                multiRoute = new ymaps.multiRouter.MultiRoute({
+                    referencePoints: window.referencePoints
+                }, {
+                    boundsAutoApply: true
+                });
+                myMap.geoObjects.add(multiRoute);
+            {% endif %}
+        }
+
+
+        document.querySelectorAll('.route-item').forEach(routeItem => {
+            routeItem.addEventListener('click', async function(event) {
+
+                if (event.target.classList.contains('start-route-btn') ||
+                    event.target.classList.contains('active-route-btn') ||
+                    event.target.classList.contains('end-route-btn')) {
+                    return;
+                }
+
+                const routeId = this.getAttribute('data-route-id');
+                await loadRouteForViewing(routeId);
+            });
+        });
+
+
+        document.querySelectorAll('.start-route-btn').forEach(startBtn => {
+            startBtn.addEventListener('click', async function(event) {
+                event.stopPropagation();
+
+                if (hasActiveRoute) {
+                    alert('У вас уже есть активный маршрут. Завершите его перед началом нового.');
+                    return;
+                }
+
+                const routeId = this.getAttribute('data-route-id');
+
+                if (!confirm('Вы уверены, что хотите начать этот маршрут?')) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/routes/${routeId}`, {
+                        method: 'PUT'
+                    });
+
+                    if (response.ok) {
+                        alert('Маршрут успешно начат!');
+                        window.location.reload(); // Перезагружаем страницу для обновления состояния
+                    } else {
+                        const errorData = await response.json();
+                        throw new Error(errorData.detail || 'Не удалось начать маршрут');
+                    }
+                } catch (error) {
+                    console.error('Ошибка при начале маршрута:', error);
+                    alert('Ошибка при начале маршрута: ' + error.message);
+                }
+            });
+        });
+
+
+        document.querySelectorAll('.end-route-btn').forEach(endBtn => {
+            endBtn.addEventListener('click', async function(event) {
+                event.stopPropagation();
+
+                const routeId = this.getAttribute('data-route-id');
+
+                if (!confirm('Вы уверены, что хотите завершить этот маршрут?')) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/routes/end/${routeId}`, {
+                        method: 'PUT'
+                    });
+
+                    if (response.ok) {
+                        alert('Маршрут успешно завершен!');
+                        window.location.reload(); // Перезагружаем страницу для обновления состояния
+                    } else {
+                        const errorData = await response.json();
+                        throw new Error(errorData.detail || 'Не удалось завершить маршрут');
+                    }
+                } catch (error) {
+                    console.error('Ошибка при завершении маршрута:', error);
+                    alert('Ошибка при завершении маршрута: ' + error.message);
+                }
+            });
+        });
+
+
+        async function loadRouteForViewing(routeId) {
+            try {
+                const response = await fetch(`/create_route/${routeId}`);
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Ошибка сервера: ${response.status} ${errorText}`);
+                }
+
+                const routeData = await response.json();
+
+                if (!routeData || !Array.isArray(routeData)) {
+                    throw new Error('Некорректный формат данных маршрута');
+                }
+
+                if (routeData.length === 0) {
+                    throw new Error('Маршрут не найден');
+                }
+
+                const route = routeData[0];
+
+                if (!route || !route.route || !Array.isArray(route.route)) {
+                    throw new Error('Отсутствуют данные о точках маршрута');
+                }
+
+                window.referencePoints = route.route;
+
+                if (multiRoute) {
+                    myMap.geoObjects.remove(multiRoute);
+                }
+
+                multiRoute = new ymaps.multiRouter.MultiRoute({
+                    referencePoints: route.route
+                }, {
+                    boundsAutoApply: true
+                });
+
+                multiRoute.events.add('add', function() {
+                    try {
+                        const bounds = multiRoute.getBounds();
+                        if (bounds) {
+                            myMap.setBounds(bounds, {
+                                checkZoomRange: true
+                            });
+                        }
+                    } catch (e) {
+                        console.error('Ошибка при центрировании карты:', e);
+                    }
+                });
+
+                myMap.geoObjects.add(multiRoute);
+
+                console.log(`Маршрут "${route.name}" успешно загружен на карту`);
+
+            } catch (error) {
+                console.error('Ошибка при загрузке маршрута:', error);
+                if (!error.message.includes('Failed to fetch')) {
+                    alert('Не удалось загрузить маршрут: ' + error.message);
+                }
+            }
+        }
+    </script>
+</body>
+</html>

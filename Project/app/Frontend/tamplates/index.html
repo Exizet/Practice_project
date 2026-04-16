@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Главная</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* Добавляем стили для навигационной панели */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            background: rgba(0, 123, 255, 0.9);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        .navbar-nav {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            margin-right: 20px;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 10px 15px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Стили для кнопки выхода */
+        .logout-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s;
+            margin-left: auto;
+        }
+
+        .logout-btn:hover {
+            background-color: #c82333;
+        }
+
+        /* Обновляем стили для карты и сайдбара с учётом навигационной панели */
+        #map {
+            top: 50px;
+            height: calc(100% - 50px);
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 50px;
+            right: 0;
+            width: 350px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 1100;
+        }
+
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            position: absolute;
+            top: 10px;
+            right: 0;
+            width: 350px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            box-sizing: border-box;
+            transform: translateX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .toggle-sidebar {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        #addressesList {
+            max-height: calc(100% - 200px);
+            overflow-y: auto;
+        }
+
+        .menu-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            transition: all 0.2s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .menu-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .menu-item a {
+            font-weight: 600;
+            color: #212529;
+            text-decoration: none;
+        }
+
+        .description {
+            margin-top: 8px;
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .form-container {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        /* Стили для формы */
+        #addressForm label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        #addressForm input,
+        #addressForm textarea {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        #addressForm button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        #addressForm button:hover {
+            background-color: #0069d9;
+        }
+
+        /* Стиль для скроллбара */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Стили для кнопки удаления */
+        .delete-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+        }
+
+        /* Новые стили для кнопки редактирования */
+        .edit-btn {
+            position: absolute;
+            top: 8px;
+            right: 40px;
+            background: #ffc107;
+            color: #212529;
+            border: none;
+            border-radius: 4px;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .edit-btn:hover {
+            background: #e0a800;
+        }
+
+        /* Стили для формы редактирования */
+        .edit-form {
+            display: none;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .edit-form.active {
+            display: block;
+        }
+
+        .edit-form input,
+        .edit-form textarea {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 5px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .edit-form button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .edit-form button:hover {
+            background-color: #218838;
+        }
+
+        .edit-form button.cancel-btn {
+            background: #6c757d;
+            margin-top: 5px;
+        }
+
+        .edit-form button.cancel-btn:hover {
+            background: #5a6268;
+        }
+    </style>
+    <script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU&amp;apikey=5d23b991-a313-4178-a8d4-0655ce3816f9" type="text/javascript"></script>
+    <script type="text/javascript">
+        window.referencePoints = {{ data | tojson }};
+    </script>
+    <style>
+        html, body, #map {
+            width: 100%; height: 100%; padding: 0; margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Добавляем навигационную панель -->
+    <nav class="navbar">
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <a href="/address/" class="nav-link">Адреса</a>
+            </li>
+            <li class="nav-item">
+                <a href="/create_route/" class="nav-link">Маршруты</a>
+            </li>
+            <li class="nav-item">
+                <a href="/employees/" class="nav-link">Сотрудники</a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link">Личный кабинет</a>
+            </li>
+        </ul>
+        <button class="logout-btn" onclick="logout()">Выход</button>
+    </nav>
+
+    <div id="map"></div>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>Адресная книга</h2>
+            <button class="toggle-sidebar">×</button>
+        </div>
+
+        <div class="sidebar-content">
+            <div class="form-container">
+                <h3>Добавить адрес</h3>
+                <form id="addressForm">
+                    <label for="name">Имя:</label>
+                    <input type="text" id="name" name="name" required>
+
+                    <label for="address">Адрес:</label>
+                    <input type="text" id="address" name="address" required>
+
+                    <label for="description">Описание:</label>
+                    <textarea id="description" name="description" rows="3"></textarea>
+
+                    <button type="submit">Добавить адрес</button>
+                </form>
+            </div>
+
+            <h3>Список адресов</h3>
+            <div id="addressesList">
+                {% for address in addresses %}
+                    <div class="menu-item" data-address="{{ address.address }}" data-id="{{ address.id }}">
+                        <button class="delete-btn" onclick="deleteAddress(event, {{ address.id }})">×</button>
+                        <button class="edit-btn" onclick="editAddress(event, {{ address.id }})">✎</button>
+                        <a href="#">{{ address.name }}</a>
+                        <div class="description">
+                            {% if address.description != None %}
+                                {{ address.description }}<br>
+                            {% endif %}
+                            {{ address.address }}
+                        </div>
+                        <div class="edit-form" id="editForm_{{ address.id }}">
+                            <input type="text" id="editName_{{ address.id }}" placeholder="Имя" value="{{ address.name }}">
+                            <input type="text" id="editAddress_{{ address.id }}" placeholder="Адрес" value="{{ address.address }}">
+                            <textarea id="editDescription_{{ address.id }}" placeholder="Описание">{{ address.description if address.description != None else '' }}</textarea>
+                            <button onclick="saveEditedAddress(event, {{ address.id }})">Сохранить</button>
+                            <button class="cancel-btn" onclick="cancelEdit(event, {{ address.id }})">Отмена</button>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        function logout() {
+            if (confirm('Вы уверены, что хотите выйти?')) {
+
+                localStorage.removeItem('authToken');
+
+
+                window.location.href = '/login';
+            }
+        }
+
+
+        document.querySelector('.toggle-sidebar').addEventListener('click', function() {
+            const sidebar = document.querySelector('.sidebar');
+            const isHidden = sidebar.style.transform === 'translateX(350px)';
+            sidebar.style.transform = isHidden ? 'translateX(0)' : 'translateX(350px)';
+            this.textContent = isHidden ? '×' : '☰';
+        });
+
+
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                if (e.target.classList.contains('delete-btn') || e.target.classList.contains('edit-btn')) return;
+                const address = this.getAttribute('data-address');
+                console.log('Выбран адрес:', address);
+            });
+        });
+
+
+        let map;
+        const GET_API_URL = "/address/addresses";
+        const POST_API_URL = "/address/";
+        const DELETE_API_URL = "/address/";
+        const PUT_API_URL = "/address/";
+
+
+        ymaps.ready(initMap);
+
+        async function initMap() {
+            map = new ymaps.Map('map', {
+                center: [54.987959, 82.898562],
+                zoom: 15
+            });
+
+            await loadAddresses();
+        }
+
+        async function loadAddresses() {
+            try {
+                const response = await fetch(GET_API_URL);
+                if (!response.ok) throw new Error("Ошибка загрузки адресов");
+
+                const addresses = await response.json();
+                console.log("Получены адреса:", addresses);
+
+                if (!Array.isArray(addresses)) {
+                    throw new Error("Некорректный формат данных");
+                }
+
+
+                map.geoObjects.removeAll();
+
+
+                for (const address of addresses) {
+                    if (!address || !address.address) continue;
+                    await processAddress(address);
+                }
+
+            } catch (error) {
+                console.error("Ошибка загрузки адресов:", error);
+                alert("Не удалось загрузить адреса: " + error.message);
+            }
+        }
+
+        async function processAddress(address) {
+            try {
+                const placemarkData = {
+                    id: address.id,
+                    name: address.name || 'Без названия',
+                    address: address.address,
+                    description: address.description || '',
+                    coordinates: address.coordinates || null
+                };
+
+
+                const placemark = await createPlacemark(placemarkData);
+                if (placemark) {
+                    map.geoObjects.add(placemark);
+                }
+            } catch (error) {
+                console.error("Ошибка обработки адреса:", error);
+            }
+        }
+
+        async function createPlacemark(address) {
+
+            if (address.coordinates) {
+                const coords = parseCoordinates(address.coordinates);
+                if (coords) {
+                    return new ymaps.Placemark(coords, {
+                        balloonContent: formatBalloonContent(address),
+                        iconCaption: address.name || address.address
+                    }, {
+                        preset: 'islands#darkBlueDotIconWithCaption'
+                    });
+                }
+            }
+
+
+            try {
+                const geocodeResult = await ymaps.geocode(address.address);
+                const firstGeoObject = geocodeResult.geoObjects.get(0);
+
+                if (!firstGeoObject) {
+                    console.warn("Адрес не найден:", address.address);
+                    return null;
+                }
+
+
+                const coords = firstGeoObject.geometry.getCoordinates();
+
+
+                return new ymaps.Placemark(coords, {
+                    balloonContent: formatBalloonContent(address),
+                    iconCaption: address.name || address.address
+                }, {
+                    preset: 'islands#darkBlueDotIconWithCaption'
+                });
+
+            } catch (geocodeError) {
+                console.error("Ошибка геокодирования:", geocodeError);
+                return null;
+            }
+        }
+
+        function parseCoordinates(coordsString) {
+            if (!coordsString) return null;
+
+            try {
+
+                const cleanString = coordsString.replace(/[()\[\]\s]/g, '');
+                const coords = cleanString.split(',').map(coord => parseFloat(coord.trim()));
+
+                if (coords.length === 2 &&
+                    !isNaN(coords[0]) && !isNaN(coords[1]) &&
+                    Math.abs(coords[0]) <= 90 && Math.abs(coords[1]) <= 180) {
+                    return coords;
+                }
+                return null;
+            } catch (e) {
+                console.warn("Ошибка парсинга координат:", e);
+                return null;
+            }
+        }
+
+        function formatBalloonContent(address) {
+            return `
+                <b>${address.name || 'Адрес'}</b><br>
+                <i>${address.address}</i><br>
+                ${address.description || ''}
+            `;
+        }
+
+        function addAddressToSidebar(address) {
+            const addressesList = document.getElementById('addressesList');
+            const addressDiv = document.createElement('div');
+            addressDiv.className = 'menu-item';
+            addressDiv.setAttribute('data-address', address.address);
+            addressDiv.setAttribute('data-id', address.id);
+
+            addressDiv.innerHTML = `
+                <button class="delete-btn" onclick="deleteAddress(event, ${address.id})">×</button>
+                <button class="edit-btn" onclick="editAddress(event, ${address.id})">✎</button>
+                <a href="#">${address.name}</a>
+                <div class="description">
+                    ${address.description ? address.description + '<br>' : ''}
+                    ${address.address}
+                </div>
+                <div class="edit-form" id="editForm_${address.id}">
+                    <input type="text" id="editName_${address.id}" placeholder="Имя" value="${address.name}">
+                    <input type="text" id="editAddress_${address.id}" placeholder="Адрес" value="${address.address}">
+                    <textarea id="editDescription_${address.id}" placeholder="Описание">${address.description || ''}</textarea>
+                    <button onclick="saveEditedAddress(event, ${address.id})">Сохранить</button>
+                    <button class="cancel-btn" onclick="cancelEdit(event, ${address.id})">Отмена</button>
+                </div>
+            `;
+
+
+            addressDiv.addEventListener('click', function(e) {
+                if (e.target.classList.contains('delete-btn') ||
+                    e.target.classList.contains('edit-btn') ||
+                    e.target.classList.contains('edit-form') ||
+                    e.target.tagName === 'INPUT' ||
+                    e.target.tagName === 'TEXTAREA') {
+                    return;
+                }
+                console.log('Выбран адрес:', address.address);
+            });
+
+            addressesList.prepend(addressDiv);
+        }
+
+        async function deleteAddress(event, addressId) {
+            event.stopPropagation();
+
+            if (!confirm('Вы уверены, что хотите удалить этот адрес?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${DELETE_API_URL}${addressId}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) {
+                    throw new Error(await response.text() || "Ошибка сервера");
+                }
+
+
+                const addressElement = document.querySelector(`.menu-item[data-id="${addressId}"]`);
+                if (addressElement) {
+                    addressElement.remove();
+                }
+
+
+                await reloadMapMarkers();
+
+                alert("Адрес успешно удален!");
+            } catch (error) {
+                console.error("Ошибка удаления адреса:", error);
+                alert("Не удалось удалить адрес: " + error.message);
+            }
+        }
+
+        async function reloadMapMarkers() {
+            try {
+                const response = await fetch(GET_API_URL);
+                if (!response.ok) throw new Error("Ошибка загрузки адресов");
+
+                const addresses = await response.json();
+                if (!Array.isArray(addresses)) {
+                    throw new Error("Некорректный формат данных");
+                }
+
+
+                map.geoObjects.removeAll();
+
+
+                for (const address of addresses) {
+                    if (!address || !address.address) continue;
+                    await processAddress(address);
+                }
+
+            } catch (error) {
+                console.error("Ошибка обновления меток:", error);
+            }
+        }
+
+
+        function editAddress(event, addressId) {
+            event.stopPropagation();
+
+
+            document.querySelectorAll('.edit-form').forEach(form => {
+                form.classList.remove('active');
+            });
+
+            const editForm = document.getElementById(`editForm_${addressId}`);
+            editForm.classList.add('active');
+        }
+
+        function cancelEdit(event, addressId) {
+            event.stopPropagation();
+            document.getElementById(`editForm_${addressId}`).classList.remove('active');
+        }
+
+        async function saveEditedAddress(event, addressId) {
+            event.stopPropagation();
+
+            const updatedData = {
+                name: document.getElementById(`editName_${addressId}`).value,
+                address: document.getElementById(`editAddress_${addressId}`).value,
+                description: document.getElementById(`editDescription_${addressId}`).value || null
+            };
+
+            try {
+                const response = await fetch(`${PUT_API_URL}${addressId}?ad_id=${addressId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(updatedData)
+                });
+
+                if (!response.ok) {
+                    throw new Error(await response.text() || "Ошибка сервера");
+                }
+
+                document.getElementById(`editForm_${addressId}`).classList.remove('active');
+
+                const addressItem = document.querySelector(`.menu-item[data-id="${addressId}"]`);
+                if (addressItem) {
+                    addressItem.querySelector('a').textContent = updatedData.name;
+                    const descDiv = addressItem.querySelector('.description');
+                    descDiv.innerHTML = `
+                        ${updatedData.description ? updatedData.description + '<br>' : ''}
+                        ${updatedData.address}
+                    `;
+                    addressItem.setAttribute('data-address', updatedData.address);
+                }
+
+                await reloadMapMarkers();
+
+                alert("Адрес успешно обновлен!");
+            } catch (error) {
+                console.error("Ошибка обновления адреса:", error);
+                alert("Не удалось обновить адрес: " + error.message);
+            }
+        }
+
+        async function submitAddress(event) {
+            event.preventDefault();
+
+            const formData = {
+                name: document.getElementById('name').value,
+                address: document.getElementById('address').value,
+                description: document.getElementById('description').value || null
+            };
+
+            try {
+                const tempId = Date.now();
+                addAddressToSidebar({
+                    id: tempId,
+                    name: formData.name,
+                    address: formData.address,
+                    description: formData.description,
+                    coordinates: null
+                });
+
+                const response = await fetch(POST_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                if (!response.ok) {
+                    document.querySelector(`.menu-item[data-id="${tempId}"]`).remove();
+                    throw new Error(await response.text() || "Ошибка сервера");
+                }
+
+                await reloadMapMarkers();
+                await reloadAddressesList();
+
+                document.getElementById('addressForm').reset();
+
+                alert("Адрес добавлен!");
+
+            } catch (error) {
+                console.error("Ошибка:", error);
+                alert(error.message);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('addressForm').addEventListener('submit', submitAddress);
+        });
+    </script>
+</body>
+</html>

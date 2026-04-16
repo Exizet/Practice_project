@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Создание маршрута</title>
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        /* Общие стили */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Навигационная панель */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            background: rgba(0, 123, 255, 0.9);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            box-sizing: border-box;
+            justify-content: space-between;
+        }
+
+        .navbar-nav {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item {
+            margin-right: 20px;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 10px 15px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .logout-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: #c82333;
+        }
+
+        /* Основной контейнер */
+        .main-container {
+            display: flex;
+            height: calc(100% - 50px);
+            margin-top: 50px;
+        }
+
+        /* Блок с картой */
+        #map {
+            flex: 1;
+            height: 100%;
+        }
+
+        /* Блок с колонками */
+        .columns-container {
+            width: 750px;
+            display: flex;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 900;
+            overflow-y: auto;
+        }
+
+        /* Стили для колонок */
+        .list {
+            width: 250px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            padding: 15px;
+            margin-right: 15px;
+            background: #f8f9fa;
+            height: fit-content;
+        }
+
+        .header {
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #dee2e6;
+            color: #212529;
+        }
+
+        /* Элементы списка */
+        .draggable {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #ffffff;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+            cursor: move;
+            transition: all 0.2s;
+        }
+
+        .draggable:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .draggable h1 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0 0 5px 0;
+            color: #212529;
+        }
+
+        .draggable p {
+            font-size: 14px;
+            margin: 5px 0;
+            color: #6c757d;
+        }
+
+        .table {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #ffffff;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+            font-size: 14px;
+            color: #6c757d;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .table:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        /* Форма */
+        .form-container {
+            margin-top: 20px;
+        }
+
+        .form-container input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .form-container button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s;
+            margin-bottom: 10px;
+        }
+
+        .form-container button:hover {
+            background-color: #0069d9;
+        }
+
+        /* Стиль для скроллбара */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Кнопка редактирования */
+        .edit-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #ffc107;
+            color: #212529;
+            border: none;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .edit-btn:hover {
+            background: #e0a800;
+        }
+
+        /* Кнопка удаления */
+        .delete-btn {
+            position: absolute;
+            top: 5px;
+            right: 30px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+        }
+
+        /* Скрытый элемент */
+        .hidden {
+            display: none;
+        }
+
+        /* Кнопка отмены редактирования */
+        #cancelEdit {
+            background-color: #dc3545;
+        }
+
+        #cancelEdit:hover {
+            background-color: #c82333;
+        }
+
+        /* Стили для Select2 */
+        .select2-container {
+            width: 100% !important;
+            margin-bottom: 10px;
+        }
+
+        .select2-selection--multiple {
+            min-height: 38px !important;
+            border: 1px solid #ced4da !important;
+            border-radius: 4px !important;
+        }
+
+        .select2-search__field {
+            margin-top: 5px !important;
+        }
+
+        .select2-selection__choice {
+            background-color: #007bff !important;
+            border-color: #0069d9 !important;
+            color: white !important;
+            padding: 0 5px !important;
+        }
+
+        .select2-selection__choice__remove {
+            color: white !important;
+            margin-right: 5px !important;
+        }
+    </style>
+    <script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU&amp;apikey=5d23b991-a313-4178-a8d4-0655ce3816f9" type="text/javascript"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script type="text/javascript">
+        window.referencePoints = [];
+        window.currentEditingRouteId = null;
+    </script>
+</head>
+<body>
+    <!-- Навигационная панель -->
+    <nav class="navbar">
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <a href="/address/" class="nav-link">Адреса</a>
+            </li>
+            <li class="nav-item">
+                <a href="/create_route/" class="nav-link">Маршруты</a>
+            </li>
+            <li class="nav-item">
+                <a href="/employees/" class="nav-link">Сотрудники</a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link">Личный кабинет</a>
+            </li>
+        </ul>
+        <button class="logout-btn" onclick="window.location.href='/login/'">Выход</button>
+    </nav>
+
+    <!-- Основной контейнер -->
+    <div class="main-container">
+        <!-- Блок с колонками -->
+        <div class="columns-container">
+            <div class="list" id="sourceList">
+                <div class="header">Адреса</div>
+                {% for address in addresses %}
+                    <div class="draggable" draggable="true" data-info='{{address.address}}'>
+                        <h1>{{address.name}}</h1>
+                        <p>Адрес: {{address.address}}</p>
+                        {% if address.description != None %}
+                            <p>Описание: {{address.description}}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="list" id="targetList">
+                <div class="header">Создать маршрут</div>
+                <div class="form-container">
+                    <h2>Сохранить маршрут</h2>
+                    <input type="text" id="name" placeholder="Название маршрута">
+                    <select id="employeeSelect" multiple="multiple">
+                        {% for employee in employees %}
+                            <option value="{{employee.id}}" data-fullname="{{employee.secondname}} {{employee.name[:1]}}.{% if employee.surname %}{{employee.surname[:1]}}.{% endif %} ({{employee.title}})">
+                                {{employee.secondname}} {{employee.name[:1]}}.
+                                {% if employee.surname %}{{employee.surname[:1]}}.{% endif %}
+                                ({{employee.title}})
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <input type="time" id="routeTime" required>
+                    <button id="saveRouteButton">Сохранить</button>
+                    <button id="updateRouteButton" class="hidden">Обновить маршрут</button>
+                    <button id="cancelEdit" class="hidden">Отменить редактирование</button>
+                </div>
+            </div>
+
+            <div class="list" id="routeList">
+                <div class="header">Готовые маршруты</div>
+                {% for route in routes %}
+                    <div class="table route-item" data-route-id="{{route.id}}">
+                        <button class="edit-btn" data-route-id="{{route.id}}">✏️</button>
+                        <button class="delete-btn" data-route-id="{{route.id}}">🗑️</button>
+                        <strong>{{route.name}}</strong> <br>
+                        <span>Время: {{route.time}}</span> <br>
+                        Адреса:
+                        {% for address in route.route %}
+                            <div>{{address}}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Карта -->
+        <div id="map"></div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            $('#employeeSelect').select2({
+                placeholder: "Выберите сотрудников",
+                allowClear: true,
+                width: 'resolve'
+            });
+        });
+
+
+        const draggables = document.querySelectorAll('.draggable');
+        const targetList = document.getElementById('targetList');
+        const sourceList = document.getElementById('sourceList');
+        const saveRouteButton = document.getElementById('saveRouteButton');
+        const updateRouteButton = document.getElementById('updateRouteButton');
+        const cancelEditButton = document.getElementById('cancelEdit');
+
+
+        let myMap;
+        let multiRoute;
+
+        ymaps.ready(initMap);
+
+        function initMap() {
+            myMap = new ymaps.Map('map', {
+                center: [54.987959, 82.898562],
+                zoom: 9,
+                controls: []
+            });
+
+
+            multiRoute = new ymaps.multiRouter.MultiRoute({
+                referencePoints: window.referencePoints
+            }, {
+                boundsAutoApply: true
+            });
+
+
+            myMap.geoObjects.add(multiRoute);
+        }
+
+
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', () => {
+                draggable.classList.add('dragging');
+            });
+
+            draggable.addEventListener('dragend', () => {
+                draggable.classList.remove('dragging');
+                updateReferencePoints(); // Обновляем точки маршрута после завершения перетаскивания
+            });
+        });
+
+
+        targetList.addEventListener('dragover', (event) => {
+            event.preventDefault();
+            const dragging = document.querySelector('.dragging');
+            const afterElement = getDragAfterElement(targetList, event.clientY);
+            if (afterElement == null) {
+                targetList.appendChild(dragging);
+            } else {
+                targetList.insertBefore(dragging, afterElement);
+            }
+        });
+
+
+        targetList.addEventListener('drop', (event) => {
+            event.preventDefault();
+        });
+
+
+        sourceList.addEventListener('dragover', (event) => {
+            event.preventDefault();
+            const dragging = document.querySelector('.dragging');
+            const afterElement = getDragAfterElement(sourceList, event.clientY);
+            if (afterElement == null) {
+                sourceList.appendChild(dragging);
+            } else {
+                sourceList.insertBefore(dragging, afterElement);
+            }
+        });
+
+
+        sourceList.addEventListener('drop', (event) => {
+            event.preventDefault();
+            updateReferencePoints(); // Обновляем маршрут при перетаскивании обратно
+        });
+
+
+        async function updateMapRoute() {
+
+            if (multiRoute) {
+                myMap.geoObjects.remove(multiRoute);
+            }
+
+
+            const response = await fetch('/create_route/get_route/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ reference_points: window.referencePoints })
+            });
+
+            if (response.ok) {
+                const dt = await response.json();
+
+                multiRoute = new ymaps.multiRouter.MultiRoute({
+                    referencePoints: dt.rt // Используем маршрут из ответа сервера
+                }, {
+                    boundsAutoApply: true
+                });
+
+
+                myMap.geoObjects.add(multiRoute);
+            } else {
+                console.error('Ошибка при получении маршрута:', response.statusText);
+            }
+        }
+
+
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.draggable:not(.dragging)')];
+
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+
+        function updateReferencePoints() {
+
+            window.referencePoints = Array.from(targetList.querySelectorAll('.draggable'))
+                .map(item => item.getAttribute('data-info'))
+                .filter(info => info !== null);
+            console.log('Обновленные referencePoints:', window.referencePoints);
+            updateMapRoute(); // Обновляем маршрут на карте
+        }
+
+
+        async function loadRouteForEditing(routeId) {
+            try {
+
+                const response = await fetch(`/create_route/${routeId}`);
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Ошибка сервера: ${response.status} ${errorText}`);
+                }
+
+                const routeData = await response.json();
+
+                if (!routeData || !Array.isArray(routeData)) {
+                    throw new Error('Некорректный формат данных маршрута');
+                }
+
+                if (routeData.length === 0) {
+                    throw new Error('Маршрут не найден');
+                }
+
+                const route = routeData[0];
+
+                if (!route || !route.route || !Array.isArray(route.route)) {
+                    throw new Error('Отсутствуют данные о точках маршрута');
+                }
+
+
+                window.currentEditingRouteId = route.id;
+
+
+                document.getElementById('name').value = route.name;
+                document.getElementById('routeTime').value = route.time;
+
+
+                const employeeSelect = $('#employeeSelect');
+                employeeSelect.val(route.employee_ids || []).trigger('change'); // Устанавливаем ID сотрудников
+
+
+                window.referencePoints = route.route;
+
+
+                const targetList = document.getElementById('targetList');
+                const draggablesInTarget = targetList.querySelectorAll('.draggable');
+                const sourceList = document.getElementById('sourceList');
+
+
+                draggablesInTarget.forEach(el => {
+                    sourceList.appendChild(el);
+                });
+
+
+                route.route.forEach(address => {
+                    const draggable = findDraggableByAddress(address);
+                    if (draggable) {
+                        targetList.appendChild(draggable);
+                    }
+                });
+
+
+                updateMapRoute();
+
+
+                saveRouteButton.classList.add('hidden');
+                updateRouteButton.classList.remove('hidden');
+                cancelEditButton.classList.remove('hidden');
+
+                console.log(`Маршрут "${route.name}" загружен для редактирования`);
+
+            } catch (error) {
+                console.error('Ошибка при загрузке маршрута:', error);
+                if (!error.message.includes('Failed to fetch')) {
+                    alert('Не удалось загрузить маршрут: ' + error.message);
+                }
+            }
+        }
+
+
+        function findDraggableByAddress(address) {
+            const draggables = document.querySelectorAll('.draggable');
+            for (const draggable of draggables) {
+                if (draggable.getAttribute('data-info') === address) {
+                    return draggable;
+                }
+            }
+            return null;
+        }
+
+
+        document.querySelectorAll('.route-item').forEach(routeItem => {
+            routeItem.addEventListener('click', async function(event) {
+                // Игнорируем клик, если нажали на кнопку редактирования или удаления
+                if (event.target.classList.contains('edit-btn') || event.target.classList.contains('delete-btn')) {
+                    return;
+                }
+
+                const routeId = this.getAttribute('data-route-id');
+                await loadRouteForViewing(routeId);
+            });
+        });
+
+
+        async function loadRouteForViewing(routeId) {
+            try {
+
+                const response = await fetch(`/create_route/${routeId}`);
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Ошибка сервера: ${response.status} ${errorText}`);
+                }
+
+                const routeData = await response.json();
+
+                if (!routeData || !Array.isArray(routeData)) {
+                    throw new Error('Некорректный формат данных маршрута');
+                }
+
+                if (routeData.length === 0) {
+                    throw new Error('Маршрут не найден');
+                }
+
+                const route = routeData[0];
+
+                if (!route || !route.route || !Array.isArray(route.route)) {
+                    throw new Error('Отсутствуют данные о точках маршрута');
+                }
+
+
+                window.referencePoints = route.route;
+
+
+                if (multiRoute) {
+                    myMap.geoObjects.remove(multiRoute);
+                }
+
+
+                multiRoute = new ymaps.multiRouter.MultiRoute({
+                    referencePoints: route.route
+                }, {
+                    boundsAutoApply: true
+                });
+
+
+                multiRoute.events.add('add', function() {
+                    try {
+                        const bounds = multiRoute.getBounds();
+                        if (bounds) {
+                            myMap.setBounds(bounds, {
+                                checkZoomRange: true
+                            });
+                        }
+                    } catch (e) {
+                        console.error('Ошибка при центрировании карты:', e);
+                    }
+                });
+
+
+                myMap.geoObjects.add(multiRoute);
+
+                console.log(`Маршрут "${route.name}" успешно загружен на карту`);
+
+            } catch (error) {
+                console.error('Ошибка при загрузке маршрута:', error);
+                if (!error.message.includes('Failed to fetch')) {
+                    alert('Не удалось загрузить маршрут: ' + error.message);
+                }
+            }
+        }
+
+
+        document.querySelectorAll('.edit-btn').forEach(editBtn => {
+            editBtn.addEventListener('click', function(event) {
+                event.stopPropagation(); // Предотвращаем всплытие события
+                const routeId = this.getAttribute('data-route-id');
+                loadRouteForEditing(routeId);
+            });
+        });
+
+
+        document.querySelectorAll('.delete-btn').forEach(deleteBtn => {
+            deleteBtn.addEventListener('click', async function(event) {
+                event.stopPropagation(); // Предотвращаем всплытие события
+                const routeId = this.getAttribute('data-route-id');
+
+
+                if (!confirm('Вы уверены, что хотите удалить этот маршрут?')) {
+                    return;
+                }
+
+                try {
+                    // Отправляем DELETE-запрос на сервер
+                    const response = await fetch(`/create_route/${routeId}`, {
+                        method: 'DELETE'
+                    });
+
+                    if (response.ok) {
+                        alert('Маршрут успешно удален!');
+                        // Обновляем страницу для отображения изменений
+                        location.reload();
+                    } else {
+                        const errorData = await response.json();
+                        throw new Error(errorData.detail || 'Не удалось удалить маршрут');
+                    }
+                } catch (error) {
+                    console.error('Ошибка при удалении маршрута:', error);
+                    alert('Ошибка при удалении маршрута: ' + error.message);
+                }
+            });
+        });
+
+
+        updateRouteButton.addEventListener('click', async () => {
+            const employeeSelect = document.getElementById('employeeSelect');
+            const selectedEmployeeIds = Array.from(employeeSelect.selectedOptions).map(option => Number(option.value));
+            const selectedEmployeeNames = Array.from(employeeSelect.selectedOptions).map(option => option.dataset.fullname);
+            const routeTime = document.getElementById('routeTime').value;
+            const name = document.getElementById('name').value;
+
+
+            if (selectedEmployeeIds.length === 0 || !routeTime || window.referencePoints.length === 0) {
+                alert('Пожалуйста, заполните все поля и добавьте адреса в маршрут.');
+                return;
+            }
+
+
+            const routeData = {
+                name: name,
+                employee: selectedEmployeeIds,
+                time: routeTime,
+                route: window.referencePoints
+            };
+
+
+            const response = await fetch(`/create_route/${window.currentEditingRouteId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(routeData)
+            });
+
+            if (response.ok) {
+                alert('Маршрут успешно обновлен!');
+
+                location.reload();
+            } else {
+                console.error('Ошибка при обновлении маршрута:', response.statusText);
+                alert('Не удалось обновить маршрут. Попробуйте еще раз.');
+            }
+        });
+
+
+        cancelEditButton.addEventListener('click', () => {
+
+            document.getElementById('name').value = '';
+            document.getElementById('routeTime').value = '';
+
+
+            const employeeSelect = $('#employeeSelect');
+            employeeSelect.val(null).trigger('change');
+
+
+            const targetList = document.getElementById('targetList');
+            const draggablesInTarget = targetList.querySelectorAll('.draggable');
+            const sourceList = document.getElementById('sourceList');
+
+
+            draggablesInTarget.forEach(el => {
+                sourceList.appendChild(el);
+            });
+
+
+            window.referencePoints = [];
+            updateMapRoute();
+
+
+            window.currentEditingRouteId = null;
+
+
+            saveRouteButton.classList.remove('hidden');
+            updateRouteButton.classList.add('hidden');
+            cancelEditButton.classList.add('hidden');
+        });
+
+
+        saveRouteButton.addEventListener('click', async () => {
+            const employeeSelect = document.getElementById('employeeSelect');
+            const selectedEmployeeIds = Array.from(employeeSelect.selectedOptions).map(option => Number(option.value));
+            const selectedEmployeeNames = Array.from(employeeSelect.selectedOptions).map(option => option.dataset.fullname);
+            const routeTime = document.getElementById('routeTime').value;
+            const name = document.getElementById('name').value;
+
+
+            if (selectedEmployeeIds.length === 0 || !routeTime || window.referencePoints.length === 0) {
+                alert('Пожалуйста, заполните все поля и добавьте адреса в маршрут.');
+                return;
+            }
+
+
+            const routeData = {
+                name: name,
+                employee: selectedEmployeeIds,
+                time: routeTime,
+                route: window.referencePoints
+            };
+
+
+            const response = await fetch('/create_route/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(routeData)
+            });
+
+            if (response.ok) {
+                alert('Маршрут успешно сохранен!');
+
+                location.reload();
+            } else {
+                console.error('Ошибка при сохранении маршрута:', response.statusText);
+                alert('Не удалось сохранить маршрут. Попробуйте еще раз.');
+            }
+        });
+    </script>
+</body>
+</html>
